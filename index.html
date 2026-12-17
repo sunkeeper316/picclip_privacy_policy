@@ -42,23 +42,43 @@
 
   <!-- ✅ 語言跳轉邏輯 -->
   <script>
-    let userLang = navigator.language || navigator.userLanguage;
-    if (userLang.includes('TW') || userLang.includes('Hant')) {
-      userLang = 'zh-TW';
-    } else if (userLang.includes('CN') || userLang.includes('Hans')) {
-      userLang = 'zh-CN';
-    } else {
-      userLang = 'en';
-    }
-
     const langMap = {
       'zh-TW': 'privacy_policy_zh_tw.html',
       'zh-CN': 'privacy_policy_zh_cn.html',
-      'en': 'privacy_policy_en.html'
+      'en': 'privacy_policy_en.html',
+      'ja': 'privacy_policy_ja.html',
+      'ko': 'privacy_policy_ko.html',
+      'th': 'privacy_policy_th.html',
+      'vi': 'privacy_policy_vi.html',
+      'fr': 'privacy_policy_fr.html',
+      'de': 'privacy_policy_de.html',
+      'it': 'privacy_policy_it.html',
+      'id': 'privacy_policy_id.html'
     };
 
-    const redirectPage = langMap[userLang] || langMap['en'];
-    window.location.href = redirectPage;
+    function resolveLang(raw) {
+      const lang = (raw || '').toLowerCase();
+      if (lang.startsWith('zh')) {
+        // 繁體：zh-TW / zh-HK / zh-MO / zh-Hant；其餘中文一律簡體
+        if (/hant|-tw|-hk|-mo/.test(lang)) return 'zh-TW';
+        return 'zh-CN';
+      }
+      const base = lang.split('-')[0];
+      if (base === 'in') return 'id'; // 舊版 Android 的印尼文代碼
+      return langMap[base] ? base : null;
+    }
+
+    // 依偏好語言清單依序比對，找到第一個支援的語系
+    const candidates = navigator.languages && navigator.languages.length
+      ? navigator.languages
+      : [navigator.language || navigator.userLanguage];
+    let userLang = 'en';
+    for (const l of candidates) {
+      const resolved = resolveLang(l);
+      if (resolved) { userLang = resolved; break; }
+    }
+
+    window.location.replace(langMap[userLang]);
   </script>
 
   <!-- ✅ noscript fallback -->
