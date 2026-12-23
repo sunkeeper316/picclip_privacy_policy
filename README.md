@@ -21,10 +21,73 @@ PicClip 的隱私權政策與服務條款頁面，共支援 **11 種語言**。
 ## 檔案說明
 
 - `index.html`：入口頁，會依瀏覽器的偏好語言自動跳轉到對應語系頁面。
+  - 網址可帶 `?lang=` 指定語言，優先於瀏覽器語言，見[如何用網址指定語言](#如何用網址指定語言)
   - zh-TW / zh-HK / zh-MO / zh-Hant → 繁體中文；其他中文 → 简体中文
   - 舊版 Android 的印尼文代碼 `in` 會對應到 `id`
   - 不支援的語言一律跳轉到 English
 - `privacy_policy_*.html`：各語系的隱私權政策與服務條款。每頁右上角都有語言下拉選單，可以直接切換到其他語系。
+
+## 如何用網址指定語言
+
+基本網址：
+
+```
+https://sunkeeper316.github.io/picclip_privacy_policy/
+```
+
+### 方式一：帶 `?lang=` 參數（建議，App 內 WebView 使用）
+
+```
+https://sunkeeper316.github.io/picclip_privacy_policy/?lang=<語系代碼>
+```
+
+| 語言 | 網址參數 |
+|------|----------|
+| 繁體中文 | `?lang=zh_TW` |
+| 简体中文 | `?lang=zh_CN` |
+| English | `?lang=en` |
+| 日本語 | `?lang=ja` |
+| 한국어 | `?lang=ko` |
+| ไทย | `?lang=th` |
+| Tiếng Việt | `?lang=vi` |
+| Français | `?lang=fr` |
+| Deutsch | `?lang=de` |
+| Italiano | `?lang=it` |
+| Bahasa Indonesia | `?lang=id` |
+
+- 不分大小寫，底線和連字號都可以：`zh_TW`、`zh-TW`、`zh-tw` 結果相同。
+- 語言的決定順序：`?lang=` → 瀏覽器偏好語言 → English。帶了不支援的語言（例如 `?lang=es`）不會出錯，會往下一順位找。
+
+### 方式二：不帶參數（商店頁、一般連結使用）
+
+直接開基本網址，依瀏覽器的偏好語言自動跳轉。App Store／Google Play 後台填這個網址即可。
+
+### 方式三：直接開語系檔案
+
+```
+https://sunkeeper316.github.io/picclip_privacy_policy/privacy_policy_ja.html
+```
+
+固定顯示該語言，不做任何判斷。檔名見上方「支援語系」；檔案不存在時會是 404，所以 App 內請用方式一。
+
+### Flutter 範例
+
+```dart
+import 'package:intl/intl.dart';
+import 'package:webview_flutter/webview_flutter.dart';
+
+const url = 'https://sunkeeper316.github.io/picclip_privacy_policy/';
+
+final controller = WebViewController()
+  ..setJavaScriptMode(JavaScriptMode.unrestricted) // 必須開啟，語言跳轉靠 JavaScript
+  ..loadRequest(
+    Uri.parse(url).replace(
+      queryParameters: {'lang': Intl.getCurrentLocale()},
+    ),
+  );
+```
+
+`Intl.getCurrentLocale()` 會回傳 App 目前顯示的語言（例如 `zh_TW`、`ja`），使用者選「跟隨系統」時也適用。前提是 App 使用 `intl_utils`（Flutter Intl）產生的 `S.delegate`，由它設定 `Intl.defaultLocale`；沒有使用的話，請改傳 `Localizations.localeOf(context).toString()`。
 
 ## 內容大綱
 

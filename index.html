@@ -68,10 +68,16 @@
       return langMap[base] ? base : null;
     }
 
-    // 依偏好語言清單依序比對，找到第一個支援的語系
-    const candidates = navigator.languages && navigator.languages.length
+    // 網址帶 ?lang=（App 內選的語言，zh_TW / zh-TW 皆可）時優先，其次才是瀏覽器偏好語言
+    const urlLang = new URLSearchParams(window.location.search).get('lang');
+    const browserLangs = navigator.languages && navigator.languages.length
       ? navigator.languages
       : [navigator.language || navigator.userLanguage];
+    const candidates = urlLang
+      ? [urlLang.replace(/_/g, '-'), ...browserLangs]
+      : browserLangs;
+
+    // 依序比對，找到第一個支援的語系
     let userLang = 'en';
     for (const l of candidates) {
       const resolved = resolveLang(l);
